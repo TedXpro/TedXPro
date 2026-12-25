@@ -3,7 +3,7 @@
 # ============================================================
 # Runs a BFS shortest-path + tail-safety Snake AI over your
 # GitHub contribution calendar with true 1:1 tail growth, and
-# deploys light/dark SVGs to the `output` branch.
+# deploys the marble and gold SVG to the `output` branch.
 # ============================================================
 
 name: Generate Snake Animation
@@ -12,6 +12,12 @@ on:
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/generate_snake.py
+      - scripts/marble.py
+      - assets/marble.jpg
 
 # Grant write access so the action can push to the output branch
 permissions:
