@@ -1,0 +1,11 @@
+{
+  "type": "normal",
+  "fileName": "profile-marble.svg",
+  "growingAnimation": true,
+  "backgroundColor": "#f8f7f4",
+  "foregroundColor": "#2b2620",
+  "strongColor": "#8a6a2f",
+  "weakColor": "#6b6356",
+  "radarColor": "#b88f3f",
+  "contribColors": ["#ece7dc", "#ecd9a6", "#d8b45f", "#b5872f", "#7a5518"]
+}
