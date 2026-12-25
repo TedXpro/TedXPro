@@ -13,6 +13,13 @@ on:
   schedule:
     - cron: "0 18 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/marble-graph.json
+      - scripts/marble_graph.py
+      - scripts/marble.py
+      - assets/marble.jpg
 
 permissions:
   contents: write
