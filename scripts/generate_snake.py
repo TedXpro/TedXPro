@@ -11,6 +11,8 @@ import urllib.request
 from collections import deque
 from pathlib import Path
 
+from marble import marble_background
+
 GRAPHQL_QUERY = """
 query($login: String!) {
   user(login: $login) {
@@ -37,57 +39,30 @@ LEVEL_MAP = {
     "FOURTH_QUARTILE": 4,
 }
 
-THEMES = {
-    "light": {
-        "bg": "#ffffff",
-        "board_bg": "#f6f8fa",
-        "board_border": "#d0d7de",
-        "hud_bg": "#eef2ff",
-        "hud_border": "#c7d2fe",
-        "text_main": "#1f2328",
-        "text_muted": "#59636e",
-        "empty": "#ebedf0",
-        "empty_stroke": "#1b1f230f",
-        "c1": "#9be9a8",
-        "c2": "#40c463",
-        "c3": "#30a14e",
-        "c4": "#216e39",
-        "head": "#2563eb",
-        "head_eye": "#ffffff",
-        "pupil": "#0f172a",
-        "s0": "#38bdf8",
-        "s1": "#3b82f6",
-        "s2": "#6366f1",
-        "s3": "#8b5cf6",
-        "flash": "#f59e0b",
-        "accent": "#3b82f6",
-        "accent2": "#8b5cf6",
-    },
-    "dark": {
-        "bg": "#0d1117",
-        "board_bg": "#0d1117",
-        "board_border": "#30363d",
-        "hud_bg": "#161b22",
-        "hud_border": "#30363d",
-        "text_main": "#e6edf3",
-        "text_muted": "#8b949e",
-        "empty": "#161b22",
-        "empty_stroke": "#ffffff0d",
-        "c1": "#0e4429",
-        "c2": "#006d32",
-        "c3": "#26a641",
-        "c4": "#39d353",
-        "head": "#38bdf8",
-        "head_eye": "#0d1117",
-        "pupil": "#ffffff",
-        "s0": "#38bdf8",
-        "s1": "#3b82f6",
-        "s2": "#6366f1",
-        "s3": "#8b5cf6",
-        "flash": "#fbbf24",
-        "accent": "#38bdf8",
-        "accent2": "#a78bfa",
-    },
+# White marble and gold, matching the banner and the portfolio.
+THEME = {
+    "board_bg": "#fdfcf9b3",
+    "board_border": "#d9c599",
+    "hud_bg": "#fdfcf9e6",
+    "hud_border": "#d9c599",
+    "text_main": "#2b2620",
+    "text_muted": "#6b6356",
+    "empty": "#e6dfd1",
+    "empty_stroke": "#2b262014",
+    "c1": "#f3e6c4",
+    "c2": "#e8cf8e",
+    "c3": "#d9b45a",
+    "c4": "#c2963a",
+    "head": "#3f2809",
+    "head_eye": "#f3dfa9",
+    "pupil": "#3f2809",
+    "s0": "#5c3a0e",
+    "s1": "#74501a",
+    "s2": "#8c6424",
+    "s3": "#a37a34",
+    "flash": "#f2c14e",
+    "accent": "#d8b45f",
+    "accent2": "#8a6a2f",
 }
 
 
@@ -190,7 +165,7 @@ def pick_start_snake(width: int, height: int, foods: set[tuple[int, int]]) -> li
 
 
 def simulate_snake(width: int, height: int, grid: dict[tuple[int, int], int]):
-    """Run smart A*/BFS + tail-reachability Snake AI eating all green cells with 1:1 growth."""
+    """Run smart A*/BFS + tail-reachability Snake AI eating all active days with 1:1 growth."""
     foods = {pos for pos, lv in grid.items() if lv > 0}
     snake = pick_start_snake(width, height, foods)
     rem_foods = set(foods) - set(snake)
@@ -320,10 +295,9 @@ def build_svg(
     height: int,
     grid: dict[tuple[int, int], int],
     sim: dict,
-    theme_name: str,
     step_ms: int = 55,
 ) -> str:
-    t = THEMES[theme_name]
+    t = THEME
     cell = 11
     gap = 4
     pitch = cell + gap
@@ -343,7 +317,6 @@ def build_svg(
     css: list[str] = []
     css.append(
         f"""
-        .bg {{ fill: {t['bg']}; }}
         .board {{ fill: {t['board_bg']}; stroke: {t['board_border']}; stroke-width: 1; }}
         .hud {{ fill: {t['hud_bg']}; stroke: {t['hud_border']}; stroke-width: 1; }}
         .txt {{ font-family: ui-monospace, 'Cascadia Code', 'Fira Code', Menlo, Consolas, monospace; fill: {t['text_main']}; }}
@@ -527,7 +500,7 @@ def build_svg(
 
     svg = f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {svg_w} {svg_h}" width="{svg_w}" height="{svg_h}">
-  <title>Contribution Snake AI ({total_foods} green cells eaten, length {len(history[0])} to {len(history[-1])})</title>
+  <title>Contribution Snake AI ({total_foods} active days eaten, length {len(history[0])} to {len(history[-1])})</title>
   <defs>
     <linearGradient id="hudGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="{t['accent']}"/>
@@ -537,7 +510,7 @@ def build_svg(
   <style>
 {chr(10).join(css)}
   </style>
-  <rect x="0" y="0" width="{svg_w}" height="{svg_h}" rx="12" class="bg"/>
+  {marble_background(svg_w, svg_h)}
   <rect x="22" y="8" width="{hud_w}" height="26" rx="7" class="hud"/>
   <circle cx="36" cy="21" r="4" fill="url(#hudGrad)"/>
   <text x="47" y="25" font-size="11" font-weight="700" class="txt">SNAKE AI</text>
@@ -582,17 +555,14 @@ def main():
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    light_svg = build_svg(width, height, grid, sim, "light", step_ms=args.step_ms)
-    dark_svg = build_svg(width, height, grid, sim, "dark", step_ms=args.step_ms)
-
-    (out_dir / "github-snake.svg").write_text(light_svg, encoding="utf-8")
-    (out_dir / "github-snake-dark.svg").write_text(dark_svg, encoding="utf-8")
+    svg = build_svg(width, height, grid, sim, step_ms=args.step_ms)
+    (out_dir / "github-snake.svg").write_text(svg, encoding="utf-8")
 
     print(
         f"Generated Snake AI SVGs for {args.user}: "
         f"foods={len(sim['foods'])}, eaten={len(sim['eaten_at'])}, "
         f"steps={sim['total_moves']}, len={len(sim['history'][0])}->{len(sim['history'][-1])}, "
-        f"light={len(light_svg)/1024:.1f}KB, dark={len(dark_svg)/1024:.1f}KB"
+        f"size={len(svg)/1024:.1f}KB"
     )
 
 
